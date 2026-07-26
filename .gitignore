@@ -1,0 +1,10 @@
+*.zip
+.env
+.env.prod
+.env.test
+node_modules
+
+/src/generated/prisma
+
+/src/generated/prisma
+

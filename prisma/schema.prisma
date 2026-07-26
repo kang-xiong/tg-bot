@@ -1,0 +1,117 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        BigInt  @id @db.BigInt
+  username  String?
+  firstName String? @map("first_name")
+  lastName  String? @map("last_name")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  wallet Wallet?
+
+  banned Boolean @default(false)
+
+  transactions WalletTransaction[]
+}
+
+model Wallet {
+  userId BigInt @id
+
+  sweets       BigInt @default(0)
+  gold         BigInt @default(0)
+  donate_score BigInt @default(0)
+  tgstars      BigInt @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [userId], references: [id])
+}
+
+model WalletTransaction {
+  id BigInt @id @default(autoincrement())
+
+  userId BigInt
+
+  externalId BigInt? @unique
+  amount     BigInt
+
+  balanceBefore BigInt
+  balanceAfter  BigInt
+  currency      Currency
+
+  type TransactionType
+
+  description String?
+
+  status     WalletTransactionStatus @default(SUCCESS)
+  failReason String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, id(sort: Desc)])
+}
+
+enum WalletTransactionStatus {
+  SUCCESS
+  PENDING
+  FAILED
+}
+
+enum TransactionType {
+  DEPOSIT
+  WITHDRAW
+  BONUS
+}
+
+enum Currency {
+  sweets
+  gold
+  tgstars
+  donate_score
+}
+
+model IrisTransaction {
+  id BigInt @id @unique
+
+  type IrisTransactionType
+
+  date BigInt
+
+  object Json
+}
+
+enum IrisTransactionType {
+  gold_log
+  sweets_log
+  donate_score_log
+  tgstars_log
+}
+
+model Settings {
+  id Int @id @default(1)
+
+  globalTransactionsEnabled Boolean @default(true)
+  withdrawalsEnabled        Boolean @default(true)
+  donationsEnabled          Boolean @default(true)
+  maintenanceMode           Boolean @default(false)
+
+  updatedAt DateTime @updatedAt
+}
